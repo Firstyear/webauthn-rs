@@ -348,7 +348,7 @@ fn print_certs(certs: &[Certificate]) {
         println!("Subject: {}", cert.tbs_certificate().subject());
         println!("Serial: {}", cert.tbs_certificate().serial_number());
 
-        println!("");
+        println!();
     }
 }
 

@@ -278,7 +278,7 @@ mod test {
         assert_eq!(frame, BtleFrame::try_from(expected.as_slice()).unwrap());
 
         // Invalid MTUs
-        for mtu in (0..=19).chain([513].into_iter()) {
+        for mtu in (0..=19).chain([513]) {
             assert_eq!(
                 frame.as_vec(mtu),
                 Err(WebauthnCError::InvalidMessageLength),
@@ -324,7 +324,7 @@ mod test {
         assert_eq!(frame, BtleFrame::try_from(expected.as_slice()).unwrap());
 
         // Invalid MTUs
-        for mtu in (0..=19).chain([513].into_iter()) {
+        for mtu in (0..=19).chain([513]) {
             assert_eq!(
                 frame.as_vec(mtu),
                 Err(WebauthnCError::InvalidMessageLength),
@@ -394,7 +394,7 @@ mod test {
         assert_eq!(frame, BtleFrame::try_from(expected.as_slice()).unwrap());
 
         // Invalid MTUs
-        for mtu in (0..=19).chain([513].into_iter()) {
+        for mtu in (0..=19).chain([513]) {
             assert_eq!(
                 frame.as_vec(mtu),
                 Err(WebauthnCError::InvalidMessageLength),
@@ -442,7 +442,7 @@ mod test {
         assert_eq!(frame, BtleFrame::try_from(expected.as_slice()).unwrap());
 
         // Invalid MTUs
-        for mtu in (0..=19).chain([513].into_iter()) {
+        for mtu in (0..=19).chain([513]) {
             assert_eq!(
                 frame.as_vec(mtu),
                 Err(WebauthnCError::InvalidMessageLength),
@@ -629,7 +629,7 @@ mod test {
             data: vec![0xFF; 1],
         };
 
-        for mtu in (0..=19).chain([513].into_iter()) {
+        for mtu in (0..=19).chain([513]) {
             assert_eq!(
                 BtleFrameIterator::new(&frame, mtu).err(),
                 Some(WebauthnCError::InvalidMessageLength),

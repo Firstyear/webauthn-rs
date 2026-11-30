@@ -143,7 +143,7 @@ impl BuilderProfile for AttestationProfile {
                 // MUST NOT be preset
                 path_len_constraint: None,
             }
-            .to_extension(&tbs.subject(), &extensions)?,
+            .to_extension(tbs.subject(), &extensions)?,
         );
 
         Ok(extensions)
@@ -200,7 +200,7 @@ fn build_intermediate(
         })?;
 
     let cert = builder
-        .build::<EcdsaP384SigningKey, EcdsaP384DerSignature>(&ca_key)
+        .build::<EcdsaP384SigningKey, EcdsaP384DerSignature>(ca_key)
         .map_err(|err| {
             error!(?err, "Unable to sign certificate request");
             WebauthnCError::CryptographyX509Builder
@@ -503,7 +503,7 @@ impl AuthenticatorBackendHashedClientData for SoftToken {
             .chain(iter::once(flags))
             .chain(
                 // A 0 u32 counter
-                iter::repeat(0).take(4),
+                std::iter::repeat_n(0, 4),
             )
             .chain(acd_iter)
             .collect();
@@ -575,9 +575,9 @@ impl AuthenticatorBackendHashedClientData for SoftToken {
 
         let rego = RegisterPublicKeyCredential {
             id: BASE64_ENGINE.encode(&key_handle),
-            raw_id: key_handle.into(),
+            raw_id: key_handle,
             response: AuthenticatorAttestationResponseRaw {
-                attestation_object: ao_bytes.into(),
+                attestation_object: ao_bytes,
                 client_data_json: Vec::new(),
                 transports: Some(vec![AuthenticatorTransport::Internal]),
             },
@@ -631,11 +631,11 @@ impl AuthenticatorBackendHashedClientData for SoftToken {
 
         Ok(PublicKeyCredential {
             id: BASE64_ENGINE.encode(&u2sd.key_handle),
-            raw_id: u2sd.key_handle.into(),
+            raw_id: u2sd.key_handle,
             response: AuthenticatorAssertionResponseRaw {
-                authenticator_data: authdata.into(),
+                authenticator_data: authdata,
                 client_data_json: Vec::new(),
-                signature: u2sd.signature.into(),
+                signature: u2sd.signature,
                 user_handle: None,
             },
             type_: "public-key".to_string(),
@@ -679,11 +679,7 @@ impl U2FToken for SoftToken {
 
         let cred = allowed_credentials
             .iter()
-            .filter_map(|ac| {
-                self.tokens
-                    .get(&ac.id)
-                    .map(|v| (ac.id.clone().into(), v.clone()))
-            })
+            .filter_map(|ac| self.tokens.get(&ac.id).map(|v| (ac.id.clone(), v.clone())))
             .take(1)
             .next();
 
@@ -1110,7 +1106,7 @@ mod tests {
                 id: "example.com".to_string(),
             },
             user: User {
-                id: Vec::from(user_id),
+                id: user_id,
                 name: "sampleuser".to_string(),
                 display_name: "Sample User".to_string(),
             },
@@ -1187,8 +1183,7 @@ mod tests {
                 .try_into()
                 .unwrap(),
         ) as usize;
-        let cred_id =
-            Vec::from((verification_data[cred_id_off + 2..cred_id_off + 2 + cred_id_len]).to_vec());
+        let cred_id = (verification_data[cred_id_off + 2..cred_id_off + 2 + cred_id_len]).to_vec();
 
         // Future assertions are signed with this COSEKey
         let cose_key: Value = serde_cbor_2::from_slice(

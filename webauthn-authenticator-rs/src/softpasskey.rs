@@ -294,7 +294,7 @@ impl AuthenticatorBackendHashedClientData for SoftPasskey {
             .chain(iter::once(flags))
             .chain(
                 // A 0 u32 counter
-                iter::repeat(0).take(4),
+                std::iter::repeat_n(0, 4),
             )
             .chain(acd_iter)
             .collect();
@@ -351,9 +351,9 @@ impl AuthenticatorBackendHashedClientData for SoftPasskey {
 
         let rego = RegisterPublicKeyCredential {
             id: BASE64_ENGINE.encode(&key_handle),
-            raw_id: key_handle.into(),
+            raw_id: key_handle,
             response: AuthenticatorAttestationResponseRaw {
-                attestation_object: ao_bytes.into(),
+                attestation_object: ao_bytes,
                 client_data_json: Vec::new(),
                 transports: None,
             },
@@ -407,11 +407,11 @@ impl AuthenticatorBackendHashedClientData for SoftPasskey {
 
         Ok(PublicKeyCredential {
             id: BASE64_ENGINE.encode(&u2sd.key_handle),
-            raw_id: u2sd.key_handle.into(),
+            raw_id: u2sd.key_handle,
             response: AuthenticatorAssertionResponseRaw {
-                authenticator_data: authdata.into(),
+                authenticator_data: authdata,
                 client_data_json: Vec::new(),
-                signature: u2sd.signature.into(),
+                signature: u2sd.signature,
                 user_handle: None,
             },
             type_: "public-key".to_string(),
@@ -455,11 +455,7 @@ impl U2FToken for SoftPasskey {
 
         let cred = allowed_credentials
             .iter()
-            .filter_map(|ac| {
-                self.tokens
-                    .get(&ac.id)
-                    .map(|v| (ac.id.clone().into(), v.clone()))
-            })
+            .filter_map(|ac| self.tokens.get(&ac.id).map(|v| (ac.id.clone(), v.clone())))
             .take(1)
             .next();
 
