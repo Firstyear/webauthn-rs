@@ -335,8 +335,8 @@ macro_rules! deserialize_cbor {
                     // Convert BTreeMap<Value, Value> into BTreeMap<u32, Value>
                     let v = $crate::ctap2::commands::map_int_keys(v)?;
 
-                    TryFrom::try_from(v).map_err(|_| {
-                        error!("deserialising structure");
+                    TryFrom::try_from(v).map_err(|e| {
+                        error!("deserialising structure: {e:?}");
                         $crate::error::WebauthnCError::Cbor
                     })
                 }

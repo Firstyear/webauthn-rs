@@ -10,7 +10,7 @@ use super::{value_to_bool, value_to_string, CBORCommand};
 /// `authenticatorMakeCredential` request type.
 ///
 /// Reference: <https://fidoalliance.org/specs/fido-v2.1-ps-20210615/fido-client-to-authenticator-protocol-v2.1-ps-errata-20220621.html#authenticatorMakeCredential>
-#[derive(Deserialize, Serialize, Debug, Clone)]
+#[derive(Deserialize, Serialize, Debug, Clone, PartialEq)]
 #[serde(into = "BTreeMap<u32, Value>", try_from = "BTreeMap<u32, Value>")]
 pub struct MakeCredentialRequest {
     /// Hash of the ClientData binding specified by the host.
@@ -597,5 +597,111 @@ mod test {
         // let pdu = mc.to_short_apdus();
         // info!("got APDU: {:?}", pdu);
         info!("got inner APDU: {}", hex::encode(b));
+    }
+
+    /// MakeCredential request from Firefox when using
+    /// <https://demo.yubico.com/webauthn-technical/registration>
+    #[test]
+    fn make_credential_firefox() {
+        let _ = tracing_subscriber::fmt().try_init();
+
+        #[rustfmt::skip]
+        let bytes = hex::decode(concat!(
+            "a6", // map(6)
+            // clientDataHash
+            "01", // key: unsigned(1)
+            "5820", // value: bytes(32)
+            "1111111111111111111111111111111111111111111111111111111111111111", // clientDataHash
+
+            // rp
+            "02", // key: unsigned(2)
+            "a1", // value: map(1)
+            "626964", // key: text("id")
+            "6f64656d6f2e79756269636f2e636f6d", // value: text("demo.yubico.com")
+
+            // user
+            "03", // key: unsigned(3)
+            "a3", // value: map(3)
+            "626964", // key: text("id")
+            "5820", // value: bytes(32)
+            "2222222222222222222222222222222222222222222222222222222222222222",
+            "646e616d65", // key: text("name")
+            "7059756269636f2064656d6f2075736572",
+            "6b646973706c61794e616d65", // key: text("displayName")
+            "7059756269636f2064656d6f2075736572",
+
+            // pubKeyCredParams
+            "04", // key: unsigned(4)
+            "87", // value: array(7)
+            "a263616c672664747970656a7075626c69632d6b6579", // -7
+            "a263616c672764747970656a7075626c69632d6b6579", // -8
+            "a263616c67382264747970656a7075626c69632d6b6579", // -35
+            "a263616c67382364747970656a7075626c69632d6b6579", // -36
+            "a263616c67382464747970656a7075626c69632d6b6579", // -37
+            "a263616c6739010064747970656a7075626c69632d6b6579", // -257
+            "a263616c67382e64747970656a7075626c69632d6b6579", // -47
+
+            // extensions
+            "06", // key: unsigned(6)
+            "a16b686d61632d736563726574f4",
+
+            // options
+            "07", // key: unsigned(7)
+            "a262726bf4627576f5" // (rk = false, uv = true)
+        )).expect("decode hex");
+
+        let decoded = <MakeCredentialRequest as CBORResponse>::try_from(&bytes).unwrap();
+        let expected = MakeCredentialRequest {
+            client_data_hash: vec![0x11; 32],
+            rp: RelyingParty {
+                name: "".to_string(),
+                id: "demo.yubico.com".to_string(),
+            },
+            user: User {
+                id: vec![0x22; 32],
+                name: "Yubico demo user".to_string(),
+                display_name: "Yubico demo user".to_string(),
+            },
+            pub_key_cred_params: vec![
+                PubKeyCredParams {
+                    alg: -7,
+                    type_: "public-key".to_string(),
+                },
+                PubKeyCredParams {
+                    alg: -8,
+                    type_: "public-key".to_string(),
+                },
+                PubKeyCredParams {
+                    alg: -35,
+                    type_: "public-key".to_string(),
+                },
+                PubKeyCredParams {
+                    alg: -36,
+                    type_: "public-key".to_string(),
+                },
+                PubKeyCredParams {
+                    alg: -37,
+                    type_: "public-key".to_string(),
+                },
+                PubKeyCredParams {
+                    alg: -257,
+                    type_: "public-key".to_string(),
+                },
+                PubKeyCredParams {
+                    alg: -47,
+                    type_: "public-key".to_string(),
+                },
+            ],
+            exclude_list: vec![],
+            options: Some(BTreeMap::from([
+                ("rk".to_string(), false),
+                ("uv".to_string(), true),
+            ])),
+            pin_uv_auth_param: None,
+            pin_uv_auth_proto: None,
+            enterprise_attest: None,
+        };
+
+        assert_eq!(expected, decoded);
     }
 }

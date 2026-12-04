@@ -73,6 +73,9 @@ pub enum UserVerificationPolicy {
 #[serde(rename_all = "camelCase")]
 pub struct RelyingParty {
     /// The name of the relying party.
+    ///
+    /// This field is *REQUIRED* for WebAuthn, but is *OPTIONAL* in CTAP2.
+    #[serde(default)]
     pub name: String,
     /// The id of the relying party.
     pub id: String,
@@ -91,9 +94,18 @@ pub struct User {
     pub id: Vec<u8>,
     /// A detailed name for the account, such as an email address. This value
     /// **can** change, so **must not** be used as a primary key.
+    ///
+    /// This field is *OPTIONAL* in CTAP2.
+    #[serde(default)]
     pub name: String,
     /// The user's preferred name for display. This value **can** change, so
     /// **must not** be used as a primary key.
+    ///
+    /// This field *SHOULD* be set to an empty string by the relying party in WebAuthn when there
+    /// is "no suitable or human-palatable name is available".
+    ///
+    /// This field is *OPTIONAL* in CTAP2.
+    #[serde(default)]
     pub display_name: String,
     // Note: "icon" is deprecated: https://github.com/w3c/webauthn/pull/1337
 }
@@ -101,11 +113,11 @@ pub struct User {
 /// Public key cryptographic parameters
 #[derive(Debug, Serialize, Clone, Deserialize, PartialEq, Eq)]
 pub struct PubKeyCredParams {
+    /// The algorithm in use defined by COSE.
+    pub alg: i64,
     /// The type of public-key credential.
     #[serde(rename = "type")]
     pub type_: String,
-    /// The algorithm in use defined by COSE.
-    pub alg: i64,
 }
 
 impl PubKeyCredParams {
