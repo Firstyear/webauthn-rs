@@ -44,12 +44,14 @@ impl COSEAlgorithm {
     /// Return the set of secure recommended COSEAlgorithm's
     pub fn secure_algs() -> Vec<Self> {
         vec![
-            COSEAlgorithm::ES256,
             COSEAlgorithm::ES384,
             // COSEAlgorithm::ES512,
             COSEAlgorithm::RS256,
             // COSEAlgorithm::RS384,
             // COSEAlgorithm::RS512
+            // - demoted due to possible ECDSA P256 weakness, but retained in the list
+            //   as some older authenticators *only* support this algorithm.
+            COSEAlgorithm::ES256,
             // -- Testing required
             // COSEAlgorithm::EDDSA,
         ]
@@ -58,7 +60,6 @@ impl COSEAlgorithm {
     /// Return the set of all possible algorithms that may exist as a COSEAlgorithm
     pub fn all_possible_algs() -> Vec<Self> {
         vec![
-            COSEAlgorithm::ES256,
             COSEAlgorithm::ES384,
             COSEAlgorithm::ES521,
             COSEAlgorithm::RS256,
@@ -67,6 +68,8 @@ impl COSEAlgorithm {
             COSEAlgorithm::PS256,
             COSEAlgorithm::PS384,
             COSEAlgorithm::PS512,
+            // Both ES256 / EDDSA are potentially reduced in security.
+            COSEAlgorithm::ES256,
             COSEAlgorithm::EDDSA,
             COSEAlgorithm::INSECURE_RS1,
         ]
