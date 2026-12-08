@@ -163,7 +163,10 @@ fn main() {
                 }
             };
 
-            let data = match reqwest::blocking::get(mds_url).and_then(|req| req.text()) {
+            let data = match reqwest::blocking::get(mds_url)
+                .and_then(|res| res.error_for_status())
+                .and_then(|res| res.text())
+            {
                 Ok(data) => data,
                 Err(e) => {
                     error!("Failed to fetch MDS - {:?}", e);
