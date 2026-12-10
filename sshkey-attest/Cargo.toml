@@ -24,7 +24,7 @@ crypto-glue.workspace = true
 nom.workspace = true
 serde.workspace = true
 serde_cbor_2.workspace = true
-sshkeys = { version = "0.3.4", features = ["serde"] }
+sshkeys = { version = "0.4.0", features = ["serde"] }
 tracing.workspace = true
 uuid = { workspace = true, features = ["serde"] }
 webauthn-rs-core.workspace = true
