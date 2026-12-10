@@ -1,5 +1,5 @@
 [workspace.package]
-version = "0.6.2"
+version = "0.6.3"
 authors = [
     "William Brown <william@blackhats.net.au>",
     "Michael Farrell <micolous+git@gmail.com>",
@@ -61,15 +61,15 @@ exclude = [
 
 [workspace.dependencies]
 # These are in release/dependency order.
-# base64urlsafedata = { path = "./base64urlsafedata", version = "=0.6.2" }
+# base64urlsafedata = { path = "./base64urlsafedata", version = "=0.6.3" }
 
-fido-hid-rs = { path = "./fido-hid-rs", version = "=0.6.2" }
-webauthn-attestation-ca = { path = "./attestation-ca", version = "=0.6.2" }
-webauthn-rs-proto = { path = "./webauthn-rs-proto", version = "=0.6.2" }
-fido-mds = { path = "./fido-mds", version = "=0.6.2" }
-webauthn-rs-core = { path = "./webauthn-rs-core", version = "=0.6.2" }
-webauthn-rs = { path = "./webauthn-rs", version = "=0.6.2" }
-webauthn-authenticator-rs = { path = "./webauthn-authenticator-rs", version = "=0.6.2" }
+fido-hid-rs = { path = "./fido-hid-rs", version = "=0.6.3" }
+webauthn-attestation-ca = { path = "./attestation-ca", version = "=0.6.3" }
+webauthn-rs-proto = { path = "./webauthn-rs-proto", version = "=0.6.3" }
+fido-mds = { path = "./fido-mds", version = "=0.6.3" }
+webauthn-rs-core = { path = "./webauthn-rs-core", version = "=0.6.3" }
+webauthn-rs = { path = "./webauthn-rs", version = "=0.6.3" }
+webauthn-authenticator-rs = { path = "./webauthn-authenticator-rs", version = "=0.6.3" }
 
 # Currently un-released
 cable-tunnel-server-common = { path = "./cable-tunnel-server/common", version = "0.1.0" }
